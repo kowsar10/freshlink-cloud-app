@@ -1,71 +1,312 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>FreshLink Cloud Marketplace</title>
+
   <style>
-    body { font-family: Arial; margin: 30px; background: #f4f7f5; }
-    h1 { color: #198754; }
-    button { margin: 5px; padding: 10px 15px; cursor: pointer; }
-    pre { background: white; padding: 15px; border-radius: 8px; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f8f5;
+      color: #222;
+    }
+
+    header {
+      background: linear-gradient(135deg, #198754, #0f5132);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 38px;
+    }
+
+    header p {
+      margin-top: 10px;
+      font-size: 18px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    button {
+      background: #198754;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    .create {
+      background: #fd7e14;
+    }
+
+    .update {
+      background: #0d6efd;
+    }
+
+    .delete {
+      background: #dc3545;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      border-left: 6px solid #198754;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: #198754;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #e8f5e9;
+      color: #198754;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      font-size: 22px;
+      font-weight: bold;
+      color: #0f5132;
+    }
+
+    pre {
+      background: #111827;
+      color: #d1fae5;
+      padding: 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-top: 25px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+      margin-top: 30px;
+    }
   </style>
 </head>
+
 <body>
+
+<header>
   <h1>FreshLink Cloud Marketplace</h1>
-  <p>Connecting restaurants with surplus food suppliers.</p>
+  <p>Connecting restaurants with local stores to reduce food waste</p>
+</header>
 
-  <button onclick="getListings()">GET Listings</button>
-  <button onclick="createListing()">POST Create Listing</button>
-  <button onclick="updateListing()">PUT Update Listing</button>
-  <button onclick="deleteListing()">DELETE Listing</button>
+<div class="container">
 
-  <h2>API Response</h2>
-  <pre id="output">Click a button to test the Azure Logic App APIs.</pre>
+  <div class="buttons">
+    <button onclick="getListings()">GET Listings</button>
 
-  <script>
-    const GET_URL = "https://prod-11.spaincentral.logic.azure.com:443/workflows/916105106ea34c21a12f4f118f6ad411/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=GQGhfS0hajaTJrBgrvfjIyqG7iqpxZTpHPA3jDIeXqo";
-    const POST_URL = "https://prod-31.spaincentral.logic.azure.com:443/workflows/53c635460d3a4c6f8afc03cf4eb82976/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=0JtLjIZosicRlPiC4cmGV1FH1dhZlTlmQNavBK1ZlOE";
-    const PUT_URL = "https://prod-13.spaincentral.logic.azure.com:443/workflows/7d5189bd1a09470fab947c9767090d4b/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=M5NkQDqCX-RYvk8fLZU7vi-T3nXRFvKOEvlIUjm8Zoc";
-    const DELETE_URL = "https://prod-08.spaincentral.logic.azure.com:443/workflows/870e6aa739de43748ba4dc444210390a/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=8aYylNBiaeKqr5EgEAIbVNfsqQYDCG06ep0JfdYhrm4";
+    <button class="create" onclick="createListing()">
+      POST Create Listing
+    </button>
 
-    async function getListings() {
-      const res = await fetch(GET_URL);
-      document.getElementById("output").textContent = JSON.stringify(await res.json(), null, 2);
-    }
+    <button class="update" onclick="updateListing()">
+      PUT Update Listing
+    </button>
 
-    async function createListing() {
-      const res = await fetch(POST_URL, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          title: "Orange Juice Bottles",
-          category: "Drinks",
-          quantity: "24 bottles",
-          price: 14.50,
-          seller: "FreshMart"
-        })
-      });
-      document.getElementById("output").textContent = JSON.stringify(await res.json(), null, 2);
-    }
+    <button class="delete" onclick="deleteListing()">
+      DELETE Listing
+    </button>
+  </div>
 
-    async function updateListing() {
-      const res = await fetch(PUT_URL, {
-        method: "PUT",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          id: "3",
-          price: 60.00,
-          status: "available"
-        })
-      });
-      document.getElementById("output").textContent = JSON.stringify(await res.json(), null, 2);
-    }
+  <div id="cards" class="cards"></div>
 
-    async function deleteListing() {
-      const res = await fetch(DELETE_URL, {
-        method: "DELETE"
-      });
-      document.getElementById("output").textContent = JSON.stringify(await res.json(), null, 2);
-    }
-  </script>
+  <h2>Azure Logic App API Response</h2>
+
+  <pre id="output">
+Click a button to test FreshLink Azure APIs.
+  </pre>
+
+</div>
+
+<footer>
+  FreshLink | Azure Logic Apps | Blob Storage | Cosmos DB | Application Insights
+</footer>
+
+<script>
+
+  // ================================
+  // PASTE YOUR LOGIC APP URLS HERE
+  // ================================
+
+const GET_URL = "https://prod-11.spaincentral.logic.azure.com:443/workflows/916105106ea34c21a12f4f118f6ad411/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=GQGhfS0hajaTJrBgrvfjIyqG7iqpxZTpHPA3jDIeXqo";
+ const POST_URL = "https://prod-31.spaincentral.logic.azure.com:443/workflows/53c635460d3a4c6f8afc03cf4eb82976/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=0JtLjIZosicRlPiC4cmGV1FH1dhZlTlmQNavBK1ZlOE";
+const PUT_URL = "https://prod-13.spaincentral.logic.azure.com:443/workflows/7d5189bd1a09470fab947c9767090d4b/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=M5NkQDqCX-RYvk8fLZU7vi-T3nXRFvKOEvlIUjm8Zoc";
+const DELETE_URL = "https://prod-08.spaincentral.logic.azure.com:443/workflows/870e6aa739de43748ba4dc444210390a/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=8aYylNBiaeKqr5EgEAIbVNfsqQYDCG06ep0JfdYhrm4";
+
+
+  // ================================
+
+  const output = document.getElementById("output");
+
+  const cards = document.getElementById("cards");
+
+  function showJSON(data) {
+    output.textContent = JSON.stringify(data, null, 2);
+  }
+
+  function showCards(listings) {
+
+    cards.innerHTML = "";
+
+    listings.forEach(item => {
+
+      const card = document.createElement("div");
+
+      card.className = "card";
+
+      card.innerHTML = `
+        <span class="tag">${item.category}</span>
+
+        <h3>${item.title}</h3>
+
+        <p><strong>Seller:</strong> ${item.seller}</p>
+
+        <p><strong>Quantity:</strong> ${item.quantity}</p>
+
+        <p><strong>Location:</strong> ${item.location}</p>
+
+        <p><strong>Expiry:</strong> ${item.expiryDate}</p>
+
+        <p><strong>Status:</strong> ${item.status}</p>
+
+        <p class="price">€${item.price}</p>
+      `;
+
+      cards.appendChild(card);
+    });
+  }
+
+  async function getListings() {
+
+    const res = await fetch(GET_URL);
+
+    const data = await res.json();
+
+    showJSON(data);
+
+    showCards(data);
+  }
+
+  async function createListing() {
+
+    const res = await fetch(POST_URL, {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+
+        title: "Orange Juice Bottles",
+
+        category: "Drinks",
+
+        quantity: "24 bottles",
+
+        price: 14.50,
+
+        seller: "FreshMart",
+
+        expiryDate: "2026-05-22",
+
+        status: "available",
+
+        location: "Madrid"
+
+      })
+
+    });
+
+    const data = await res.json();
+
+    showJSON(data);
+  }
+
+  async function updateListing() {
+
+    const res = await fetch(PUT_URL, {
+
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+
+        id: "3",
+
+        price: 60.00,
+
+        status: "available"
+
+      })
+
+    });
+
+    const data = await res.json();
+
+    showJSON(data);
+  }
+
+  async function deleteListing() {
+
+    const res = await fetch(DELETE_URL, {
+
+      method: "DELETE"
+
+    });
+
+    const data = await res.json();
+
+    showJSON(data);
+  }
+
+</script>
+
 </body>
 </html>
